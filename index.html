@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Business Blueprint</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7f9fb;
+        }
+        .card {
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.06);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .card:hover {
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.05);
+        }
+        .tab-button.active {
+            border-bottom: 3px solid #10b981;
+            color: #10b981;
+            font-weight: 600;
+        }
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+        .input-group {
+            display: flex;
+            align-items: center;
+        }
+        /* Custom styling for the currency symbol prefix */
+        .input-group .currency-symbol {
+            background-color: #e5e7eb;
+            border-radius: 0.5rem 0 0 0.5rem;
+            padding: 0.5rem 0.75rem;
+            font-weight: 500;
+            color: #4b5563;
+        }
+        .input-group input, .input-group select {
+            flex-grow: 1;
+            border-radius: 0 0.5rem 0.5rem 0;
+            border-left: 0;
+            padding: 0.5rem 0.75rem;
+        }
+        .table-header {
+            background-color: #e5e7eb;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <!-- Main Header -->
+    <header class="mb-8">
+        <h1 class="text-3xl font-bold text-gray-800">The Business Blueprint</h1>
+        <p class="text-gray-500">Plan, project, and strategize your business growth.</p>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <div class="flex flex-wrap border-b border-gray-200 mb-4">
+        <button class="tab-button py-2 px-4 text-sm md:text-base text-gray-600 hover:text-gray-900 active" data-tool="overview">Overview</button>
+        <button class="tab-button py-2 px-4 text-sm md:text-base text-gray-600 hover:text-gray-900" data-tool="swot">SWOT Analysis</button>
+        <button class="tab-button py-2 px-4 text-sm md:text-base text-gray-600 hover:text-gray-900" data-tool="target_market">Target Market Definition</button>
+        <button class="tab-button py-2 px-4 text-sm md:text-base text-gray-600 hover:text-gray-900" data-tool="value_prop">Value Proposition Canvas</button>
+        <button class="tab-button py-2 px-4 text-sm md:text-base text-gray-600 hover:text-gray-900" data-tool="pitch">Elevator Pitch Generator</button>
+        <button class="tab-button py-2 px-4 text-sm md:text-base text-gray-600 hover:text-gray-900" data-tool="financial_projections">Financial Projections</button>
+        <button class="tab-button py-2 px-4 text-sm md:text-base text-gray-600 hover:text-gray-900" data-tool="pricing_strategy">Product Pricing Strategy</button>
+    </div>
+
+    <!-- Global Currency Selector -->
+    <div class="flex justify-end mb-6 p-3 bg-white rounded-xl border border-gray-200 shadow-sm">
+        <label for="currency-select" class="text-sm font-medium text-gray-700 mr-3 self-center">Reporting Currency:</label>
+        <select id="currency-select" class="p-2 border border-gray-300 rounded-lg bg-gray-50 text-sm focus:ring-emerald-500 focus:border-emerald-500" onchange="updateCurrency(this.value)">
+            <option value="USD">USD ($)</option>
+            <option value="EUR">EUR (€)</option>
+            <option value="GBP">GBP (£)</option>
+        </select>
+    </div>
+
+    <!-- Tool Containers -->
+    <div id="tool-container">
+        <!-- Overview (Default View) -->
+        <div id="overview" class="tool-content">
+            <h2 class="text-2xl font-semibold text-gray-700 mb-4">Dashboard Overview</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Card 1: SWOT -->
+                <div class="card p-5 bg-white rounded-xl border border-gray-200">
+                    <h3 class="text-lg font-bold text-gray-800 mb-2">1. SWOT Analysis</h3>
+                    <p class="text-sm text-gray-500">Analyze internal Strengths & Weaknesses and external Opportunities & Threats.</p>
+                </div>
+                <!-- Card 2: Target Market -->
+                <div class="card p-5 bg-white rounded-xl border border-gray-200">
+                    <h3 class="text-lg font-bold text-gray-800 mb-2">2. Target Market</h3>
+                    <p class="text-sm text-gray-500">Define your ideal customer and market segments clearly.</p>
+                </div>
+                <!-- Card 3: Value Proposition -->
+                <div class="card p-5 bg-white rounded-xl border border-gray-200">
+                    <h3 class="text-lg font-bold text-gray-800 mb-2">3. Value Proposition</h3>
+                    <p class="text-sm text-gray-500">Align customer pains/gains with your product's features.</p>
+                </div>
+                <!-- Card 4: Elevator Pitch -->
+                <div class="card p-5 bg-white rounded-xl border border-gray-200">
+                    <h3 class="text-lg font-bold text-gray-800 mb-2">4. Elevator Pitch</h3>
+                    <p class="text-sm text-gray-500">Create a concise and compelling 30-second summary.</p>
+                </div>
+                <!-- Card 5: Financial Projections -->
+                <div class="card p-5 bg-white rounded-xl border border-gray-200">
+                    <h3 class="text-lg font-bold text-gray-800 mb-2">5. Financial Projections</h3>
+                    <p class="text-sm text-gray-500">12-month P&L based on startup costs, expenses, and growth.</p>
+                </div>
+                <!-- Card 6: Pricing Strategy -->
+                <div class="card p-5 bg-white rounded-xl border border-gray-200">
+                    <h3 class="text-lg font-bold text-gray-800 mb-2">6. Product Pricing Strategy</h3>
+                    <p class="text-sm text-gray-500">Determine optimal price points using Cost-Plus and Value-Based methods.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- SWOT Analysis Tool -->
+        <div id="swot" class="tool-content hidden">
+            <h2 class="text-2xl font-semibold text-gray-700 mb-4">1. SWOT Analysis</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Strengths -->
+                <div class="bg-white p-6 rounded-xl border border-green-200">
+                    <h3 class="text-xl font-bold text-green-700 mb-3">Strengths (Internal, Positive)</h3>
+                    <textarea id="swot_strengths" rows="5" class="w-full p-2 border rounded-lg focus:ring-green-500 focus:border-green-500"></textarea>
+                </div>
+                <!-- Weaknesses -->
+                <div class="bg-white p-6 rounded-xl border border-red-200">
+                    <h3 class="text-xl font-bold text-red-700 mb-3">Weaknesses (Internal, Negative)</h3>
+                    <textarea id="swot_weaknesses" rows="5" class="w-full p-2 border rounded-lg focus:ring-red-500 focus:border-red-500"></textarea>
+                </div>
+                <!-- Opportunities -->
+                <div class="bg-white p-6 rounded-xl border border-blue-200">
+                    <h3 class="text-xl font-bold text-blue-700 mb-3">Opportunities (External, Positive)</h3>
+                    <textarea id="swot_opportunities" rows="5" class="w-full p-2 border rounded-lg focus:ring-blue-500 focus:border-blue-500"></textarea>
+                </div>
+                <!-- Threats -->
+                <div class="bg-white p-6 rounded-xl border border-yellow-200">
+                    <h3 class="text-xl font-bold text-yellow-700 mb-3">Threats (External, Negative)</h3>
+                    <textarea id="swot_threats" rows="5" class="w-full p-2 border rounded-lg focus:ring-yellow-500 focus:border-yellow-500"></textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- Target Market Definition Tool -->
+        <div id="target_market" class="tool-content hidden">
+            <h2 class="text-2xl font-semibold text-gray-700 mb-4">2. Target Market Definition</h2>
+            <div class="bg-white p-6 rounded-xl border border-gray-200 space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Demographics (Age, Income, Education)</label>
+                    <textarea id="tm_demographics" rows="2" class="w-full p-2 border rounded-lg"></textarea>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Psychographics (Lifestyle, Values, Interests)</label>
+                    <textarea id="tm_psychographics" rows="2" class="w-full p-2 border rounded-lg"></textarea>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Behavioral (Purchase habits, Brand loyalty)</label>
+                    <textarea id="tm_behavioral" rows="2" class="w-full p-2 border rounded-lg"></textarea>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Geographic (Location, Region, Climate)</label>
+                    <textarea id="tm_geographic" rows="2" class="w-full p-2 border rounded-lg"></textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- Value Proposition Canvas Tool -->
+        <div id="value_prop" class="tool-content hidden">
+            <h2 class="text-2xl font-semibold text-gray-700 mb-4">3. Value Proposition Canvas</h2>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Customer Profile (Right Side) -->
+                <div class="bg-white p-6 rounded-xl border border-indigo-200">
+                    <h3 class="text-xl font-bold text-indigo-700 mb-3">Customer Profile</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Customer Jobs (What they try to get done)</label>
+                            <textarea id="vp_jobs" rows="3" class="w-full p-2 border rounded-lg focus:ring-indigo-500 focus:border-indigo-500"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Pains (Bad outcomes, risks, obstacles)</label>
+                            <textarea id="vp_pains" rows="3" class="w-full p-2 border rounded-lg focus:ring-indigo-500 focus:border-indigo-500"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Gains (Benefits, positive outcomes)</label>
+                            <textarea id="vp_gains" rows="3" class="w-full p-2 border rounded-lg focus:ring-indigo-500 focus:border-indigo-500"></textarea>
+                        </div>
+                    </div>
+                </div>
+                <!-- Value Map (Left Side) -->
+                <div class="bg-white p-6 rounded-xl border border-green-200">
+                    <h3 class="text-xl font-bold text-green-700 mb-3">Value Map (Your Solution)</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Products & Services (The offerings)</label>
+                            <textarea id="vp_services" rows="3" class="w-full p-2 border rounded-lg focus:ring-green-500 focus:border-green-500"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Pain Relievers (How you reduce pains)</label>
+                            <textarea id="vp_pain_relievers" rows="3" class="w-full p-2 border rounded-lg focus:ring-green-500 focus:border-green-500"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Gain Creators (How you produce gains)</label>
+                            <textarea id="vp_gain_creators" rows="3" class="w-full p-2 border rounded-lg focus:ring-green-500 focus:border-green-500"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <p class="mt-4 text-sm text-gray-500">The goal is to achieve 'fit': your Gain Creators match Customer Gains, and your Pain Relievers match Customer Pains.</p>
+        </div>
+
+        <!-- Elevator Pitch Generator Tool -->
+        <div id="pitch" class="tool-content hidden">
+            <h2 class="text-2xl font-semibold text-gray-700 mb-4">4. Elevator Pitch Generator</h2>
+            <div class="bg-white p-6 rounded-xl border border-gray-200 space-y-4">
+                <p class="text-gray-600 mb-4">Fill in the blanks to create a compelling, structured pitch.</p>
+
+                <!-- Input Fields -->
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">1. For (Target Customer):</label>
+                        <input type="text" id="pitch_customer" class="w-full p-2 border rounded-lg" placeholder="small business owners, busy parents, etc.">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">2. Who (Customer Problem):</label>
+                        <input type="text" id="pitch_problem" class="w-full p-2 border rounded-lg" placeholder="struggle to manage their finances, waste time on laundry, etc.">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">3. Our Product (Product Name):</label>
+                        <input type="text" id="pitch_product" class="w-full p-2 border rounded-lg" placeholder="The Smart Budget App, QuickWash Service, etc.">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">4. Is a (Product Category):</label>
+                        <input type="text" id="pitch_category" class="w-full p-2 border rounded-lg" placeholder="mobile application, subscription service, online course, etc.">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">5. That (Key Benefit):</label>
+                        <input type="text" id="pitch_benefit" class="w-full p-2 border rounded-lg" placeholder="automates all accounting tasks, provides same-day pickup and delivery, etc.">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">6. Unlike (Key Competitor/Status Quo):</label>
+                        <input type="text" id="pitch_competitor" class="w-full p-2 border rounded-lg" placeholder="manual spreadsheets, our competitors, hiring a full-time assistant, etc.">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">7. Our Product (Unique Differentiator):</label>
+                        <input type="text" id="pitch_differentiator" class="w-full p-2 border rounded-lg" placeholder="uses AI to predict cash flow, is 50% cheaper, is endorsed by top industry experts, etc.">
+                    </div>
+                </div>
+
+                <button onclick="generatePitch()" class="w-full mt-4 bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-2 px-4 rounded-lg transition duration-150">Generate Pitch</button>
+
+                <!-- Output Area -->
+                <div id="pitch_output_card" class="mt-6 p-4 bg-gray-100 rounded-xl border border-gray-300 hidden">
+                    <p class="text-gray-800 font-semibold mb-2">Your Generated Pitch:</p>
+                    <p id="pitch_output" class="italic text-gray-700 leading-relaxed"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Financial Projections Tool -->
+        <div id="financial_projections" class="tool-content hidden">
+            <h2 class="text-2xl font-semibold text-gray-700 mb-4">5. Financial Projections (12 Months)</h2>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+                <!-- Startup Costs -->
+                <div class="bg-white p-6 rounded-xl border border-gray-200">
+                    <h3 class="text-xl font-bold text-gray-700 mb-3">Startup Costs (One-Time)</h3>
+                    <div id="startup_costs_inputs" class="space-y-3">
+                        <!-- Default Input -->
+                        <div class="input-group">
+                            <span class="currency-symbol">$</span>
+                            <input type="number" data-type="startup" data-name="Legal Fees" value="1000" class="w-full p-2 border rounded-lg" oninput="calculateProjections()">
+                        </div>
+                        <div class="input-group">
+                            <span class="currency-symbol">$</span>
+                            <input type="number" data-type="startup" data-name="Equipment" value="5000" class="w-full p-2 border rounded-lg" oninput="calculateProjections()">
+                        </div>
+                    </div>
+                    <button onclick="addCostInput('startup')" class="mt-3 text-sm text-blue-600 hover:text-blue-800 font-medium">+ Add Startup Cost</button>
+                    <div class="mt-3 text-lg font-bold text-gray-800">
+                        Total Startup: <span class="currency-symbol-display">$</span><span id="total_startup_cost">0.00</span>
+                    </div>
+                </div>
+
+                <!-- Monthly Fixed Expenses -->
+                <div class="bg-white p-6 rounded-xl border border-gray-200">
+                    <h3 class="text-xl font-bold text-gray-700 mb-3">Monthly Fixed Expenses</h3>
+                    <div id="monthly_expenses_inputs" class="space-y-3">
+                        <!-- Default Input -->
+                        <div class="input-group">
+                            <span class="currency-symbol">$</span>
+                            <input type="number" data-type="expense" data-name="Rent/Utilities" value="1200" class="w-full p-2 border rounded-lg" oninput="calculateProjections()">
+                        </div>
+                        <div class="input-group">
+                            <span class="currency-symbol">$</span>
+                            <input type="number" data-type="expense" data-name="Marketing" value="300" class="w-full p-2 border rounded-lg" oninput="calculateProjections()">
+                        </div>
+                    </div>
+                    <button onclick="addCostInput('expense')" class="mt-3 text-sm text-blue-600 hover:text-blue-800 font-medium">+ Add Monthly Expense</button>
+                    <div class="mt-3 text-lg font-bold text-gray-800">
+                        Total Monthly: <span class="currency-symbol-display">$</span><span id="total_monthly_expense">0.00</span>
+                    </div>
+                </div>
+
+                <!-- Revenue Streams -->
+                <div class="bg-white p-6 rounded-xl border border-gray-200">
+                    <h3 class="text-xl font-bold text-gray-700 mb-3">Revenue Streams</h3>
+                    <div id="revenue_streams_inputs" class="space-y-3">
+                        <!-- Default Input 1 -->
+                        <div class="p-3 border rounded-lg bg-gray-50 revenue-stream-item">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Stream: Basic Subscription</label>
+                            <div class="input-group mb-2">
+                                <span class="currency-symbol">Start $</span>
+                                <input type="number" data-type="revenue" data-id="1" data-field="initial" value="500" class="w-full p-2 border rounded-lg" oninput="calculateProjections()">
+                            </div>
+                            <div class="input-group">
+                                <span>Growth %</span>
+                                <input type="number" data-type="revenue" data-id="1" data-field="growth" value="5" class="w-full p-2 border rounded-lg" oninput="calculateProjections()">
+                            </div>
+                        </div>
+                        <!-- Default Input 2 -->
+                        <div class="p-3 border rounded-lg bg-gray-50 revenue-stream-item">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Stream: Consulting Service</label>
+                            <div class="input-group mb-2">
+                                <span class="currency-symbol">Start $</span>
+                                <input type="number" data-type="revenue" data-id="2" data-field="initial" value="2000" class="w-full p-2 border rounded-lg" oninput="calculateProjections()">
+                            </div>
+                            <div class="input-group">
+                                <span>Growth %</span>
+                                <input type="number" data-type="revenue" data-id="2" data-field="growth" value="3" class="w-full p-2 border rounded-lg" oninput="calculateProjections()">
+                            </div>
+                        </div>
+                    </div>
+                    <button onclick="addRevenueStream()" class="mt-3 text-sm text-blue-600 hover:text-blue-800 font-medium">+ Add Revenue Stream</button>
+                    <div class="mt-3 text-lg font-bold text-gray-800">
+                        Total Initial Rev: <span class="currency-symbol-display">$</span><span id="total_initial_revenue">0.00</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Projected P&L Table -->
+            <div class="bg-white p-6 rounded-xl border border-gray-200 overflow-x-auto">
+                <h3 class="text-xl font-bold text-gray-700 mb-4">12-Month Projected P&L (Profit & Loss)</h3>
+                <table class="min-w-full divide-y divide-gray-200 text-sm">
+                    <thead>
+                        <tr>
+                            <th class="py-3 px-2 text-left table-header">Metric</th>
+                            <!-- Generate 12 Month Headers -->
+                            <script>
+                                for(let i = 1; i <= 12; i++) {
+                                    document.write(`<th class="py-3 px-2 text-center table-header">M${i}</th>`);
+                                }
+                            </script>
+                        </tr>
+                    </thead>
+                    <tbody id="pnl_table_body" class="divide-y divide-gray-200">
+                        <!-- Revenue Row -->
+                        <tr>
+                            <td class="py-2 px-2 font-medium">Total Revenue (<span class="currency-symbol-table">$</span>)</td>
+                            <script>
+                                for(let i = 1; i <= 12; i++) {
+                                    document.write(`<td id="rev_m${i}" class="py-2 px-2 text-center font-semibold text-emerald-600">0</td>`);
+                                }
+                            </script>
+                        </tr>
+                        <!-- Expenses Row -->
+                        <tr>
+                            <td class="py-2 px-2 font-medium">Total Expenses (<span class="currency-symbol-table">$</span>)</td>
+                            <script>
+                                for(let i = 1; i <= 12; i++) {
+                                    document.write(`<td id="exp_m${i}" class="py-2 px-2 text-center text-red-500">0</td>`);
+                                }
+                            </script>
+                        </tr>
+                        <!-- Profit Row -->
+                        <tr>
+                            <td class="py-2 px-2 font-bold bg-gray-100">Net Profit (Loss) (<span class="currency-symbol-table">$</span>)</td>
+                            <script>
+                                for(let i = 1; i <= 12; i++) {
+                                    document.write(`<td id="profit_m${i}" class="py-2 px-2 text-center font-bold bg-gray-100">0</td>`);
+                                }
+                            </script>
+                        </tr>
+                        <!-- Initial Cash Outlay Row (Month 1 only) -->
+                        <tr>
+                            <td class="py-2 px-2 font-bold bg-yellow-50">Initial Cash Outlay (M1) (<span class="currency-symbol-table">$</span>)</td>
+                            <td id="initial_outlay_m1" class="py-2 px-2 text-center font-bold bg-yellow-50 text-red-700">0</td>
+                            <script>
+                                for(let i = 2; i <= 12; i++) {
+                                    document.write(`<td class="py-2 px-2 text-center bg-yellow-50 text-gray-400">-</td>`);
+                                }
+                            </script>
+                        </tr>
+                    </tbody>
+                </table>
+                <p class="mt-4 text-xs text-gray-500">* Initial Cash Outlay in Month 1 includes all Startup Costs plus Month 1 Fixed Expenses.</p>
+            </div>
+        </div>
+        
+        <!-- Product Pricing Strategy Tool (NEWLY IMPLEMENTED) -->
+        <div id="pricing_strategy" class="tool-content hidden">
+            <h2 class="text-2xl font-semibold text-gray-700 mb-4">6. Product Pricing Strategy</h2>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Cost-Plus Pricing Calculator -->
+                <div class="bg-white p-6 rounded-xl border border-gray-200">
+                    <h3 class="text-xl font-bold text-gray-700 mb-3 border-b pb-2">Cost-Plus Pricing</h3>
+                    <p class="text-sm text-gray-500 mb-4">Calculate price based on production cost plus a desired profit margin.</p>
+                    
+                    <div class="space-y-4">
+                        <div class="input-group">
+                            <span class="currency-symbol">Cost Per Unit ($)</span>
+                            <input type="number" id="cost_per_unit" value="10" min="0" class="w-full p-2 border rounded-lg" oninput="calculatePricing()">
+                        </div>
+                        <div class="input-group">
+                            <span>Desired Margin (%)</span>
+                            <input type="number" id="desired_margin" value="40" min="0" max="1000" class="w-full p-2 border rounded-lg" oninput="calculatePricing()">
+                        </div>
+                        
+                        <div class="p-3 bg-emerald-100 rounded-lg">
+                            <label class="block text-sm font-medium text-emerald-800">Suggested Price (Cost-Plus)</label>
+                            <p id="cost_plus_price" class="text-2xl font-bold text-emerald-700">--</p>
+                            <p id="cost_plus_profit" class="text-xs text-emerald-600">--</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Value-Based and Competitor-Based Inputs -->
+                <div class="bg-white p-6 rounded-xl border border-gray-200">
+                    <h3 class="text-xl font-bold text-gray-700 mb-3 border-b pb-2">Value & Competitor Analysis</h3>
+                    <p class="text-sm text-gray-500 mb-4">Assess market and customer perceived value.</p>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Customer Perceived Value (<span class="currency-symbol-display-sm">$</span>)</label>
+                            <p class="text-xs text-gray-500 mb-1">What is the maximum amount a customer would realistically pay?</p>
+                            <div class="input-group">
+                                <span class="currency-symbol">Max $</span>
+                                <input type="number" id="perceived_value" value="49" min="0" class="w-full p-2 border rounded-lg" oninput="calculatePricing()">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Average Competitor Price (<span class="currency-symbol-display-sm">$</span>)</label>
+                            <p class="text-xs text-gray-500 mb-1">What is the typical price for similar products/services?</p>
+                            <div class="input-group">
+                                <span class="currency-symbol">Avg $</span>
+                                <input type="number" id="competitor_price" value="35" min="0" class="w-full p-2 border rounded-lg" oninput="calculatePricing()">
+                            </div>
+                        </div>
+                        
+                        <!-- Value-Based Recommendation -->
+                        <div class="p-3 bg-indigo-100 rounded-lg">
+                            <label class="block text-sm font-medium text-indigo-800">Value-Based Price Zone</label>
+                            <p id="value_zone" class="text-lg font-bold text-indigo-700">--</p>
+                            <p class="text-xs text-indigo-600">The optimal price is typically 70-80% of perceived value.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Final Strategy Summary -->
+            <div class="mt-8 bg-white p-6 rounded-xl border border-gray-200">
+                <h3 class="text-xl font-bold text-gray-700 mb-3">Pricing Strategy Summary</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-center">
+                    <div class="p-4 rounded-lg bg-gray-50 border">
+                        <p class="text-sm font-medium text-gray-600">Cost-Plus Baseline</p>
+                        <p id="summary_cost_plus" class="text-2xl font-bold text-emerald-600">--</p>
+                    </div>
+                    <div class="p-4 rounded-lg bg-gray-50 border">
+                        <p class="text-sm font-medium text-gray-600">Competitor Average</p>
+                        <p id="summary_competitor" class="text-2xl font-bold text-yellow-600">--</p>
+                    </div>
+                    <div class="p-4 rounded-lg bg-gray-50 border">
+                        <p class="text-sm font-medium text-gray-600">Max Perceived Value</p>
+                        <p id="summary_perceived_value" class="text-2xl font-bold text-indigo-600">--</p>
+                    </div>
+                </div>
+                <p class="mt-4 text-gray-600">
+                    <span class="font-semibold">Conclusion:</span> The final price should be selected within the Value-Based Price Zone, ensuring it is higher than the Cost-Plus baseline and strategically positioned against the Competitor Average.
+                </p>
+            </div>
+        </div>
+
+    </div>
+    
+    <script type="module">
+        // --- Currency State and Helper Functions ---
+        let currentCurrency = 'USD';
+        let currencySymbol = '$';
+
+        // Helper to format a number into a currency string, without the symbol
+        const formatValueForDisplay = (value) => {
+            // Determine locale based on currency for correct formatting (e.g., decimal/comma separators)
+            let locale = 'en-US';
+            if (currentCurrency === 'EUR') locale = 'de-DE'; // Example locale for Euro format
+            if (currentCurrency === 'GBP') locale = 'en-GB'; 
+
+            // Use Intl.NumberFormat to get the correctly formatted string
+            const formatted = new Intl.NumberFormat(
+                locale,
+                {
+                    style: 'currency',
+                    currency: currentCurrency,
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                }
+            ).format(value);
+
+            // Remove the currency symbol for display in the input sum fields/tables
+            // We use the globally tracked currencySymbol for replacement.
+            return formatted.replace(currencySymbol, '').trim();
+        }
+
+        // Helper to format a number into a full currency string (with symbol)
+        const formatValueFull = (value) => {
+             let locale = 'en-US';
+            if (currentCurrency === 'EUR') locale = 'de-DE';
+            if (currentCurrency === 'GBP') locale = 'en-GB';
+
+             return new Intl.NumberFormat(
+                locale,
+                {
+                    style: 'currency',
+                    currency: currentCurrency,
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                }
+            ).format(value);
+        }
+
+        window.updateCurrency = function(newCurrency) {
+            currentCurrency = newCurrency;
+            switch (newCurrency) {
+                case 'EUR':
+                    currencySymbol = '€';
+                    break;
+                case 'GBP':
+                    currencySymbol = '£';
+                    break;
+                case 'USD':
+                default:
+                    currencySymbol = '$';
+                    break;
+            }
+            
+            // 1. Update all currency symbols in the UI inputs (Prefixes)
+            document.querySelectorAll('.input-group .currency-symbol').forEach(span => {
+                // If the span text is just the previous symbol, update it.
+                // We handle 'Start $' and 'Max $' separately to preserve the 'Start/Max' text
+                const text = span.textContent;
+                if (text.endsWith('$') || text.endsWith('€') || text.endsWith('£')) {
+                     span.textContent = text.slice(0, -1).trim() + ' ' + currencySymbol;
+                } else if (text.includes('Cost Per Unit')) {
+                     span.textContent = `Cost Per Unit (${currencySymbol})`;
+                } else {
+                    span.textContent = currencySymbol; // For the simple '$' prefix
+                }
+            });
+            
+            // 2. Update all currency symbols in the titles/tables
+            document.querySelectorAll('.currency-symbol-display').forEach(span => {
+                span.textContent = currencySymbol;
+            });
+            document.querySelectorAll('.currency-symbol-display-sm').forEach(span => {
+                span.textContent = currencySymbol;
+            });
+            document.querySelectorAll('.currency-symbol-table').forEach(span => {
+                span.textContent = currencySymbol;
+            });
+
+
+            // 3. Rerun all calculations to update table values and summaries
+            calculateProjections();
+            calculatePricing();
+        }
+
+        // --- Core App Logic (Tab Switching) ---
+        document.querySelectorAll('.tab-button').forEach(button => {
+            button.addEventListener('click', (e) => {
+                // Remove 'active' class from all buttons and hide all content
+                document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+                document.querySelectorAll('.tool-content').forEach(content => content.classList.add('hidden'));
+
+                // Add 'active' class to the clicked button and show its content
+                e.currentTarget.classList.add('active');
+                const targetId = e.currentTarget.getAttribute('data-tool');
+                document.getElementById(targetId).classList.remove('hidden');
+
+                // Recalculate financial projections/pricing if those tabs are opened (in case inputs were changed while hidden)
+                if (targetId === 'financial_projections') {
+                    calculateProjections();
+                }
+                if (targetId === 'pricing_strategy') {
+                    calculatePricing();
+                }
+            });
+        });
+
+        // --- Tool 4: Elevator Pitch Generator Logic ---
+        window.generatePitch = function() {
+            const customer = document.getElementById('pitch_customer').value || "[TARGET CUSTOMER]";
+            const problem = document.getElementById('pitch_problem').value || "[CUSTOMER PROBLEM]";
+            const product = document.getElementById('pitch_product').value || "[OUR PRODUCT]";
+            const category = document.getElementById('pitch_category').value || "[PRODUCT CATEGORY]";
+            const benefit = document.getElementById('pitch_benefit').value || "[KEY BENEFIT]";
+            const competitor = document.getElementById('pitch_competitor').value || "[COMPETITOR]";
+            const differentiator = document.getElementById('pitch_differentiator').value || "[UNIQUE DIFFERENTIATOR]";
+
+            const pitchTemplate = `For ${customer} who ${problem}, ${product} is a ${category} that ${benefit}. Unlike ${competitor}, our product ${differentiator}.`;
+
+            document.getElementById('pitch_output').textContent = pitchTemplate;
+            document.getElementById('pitch_output_card').classList.remove('hidden');
+        }
+
+        // --- Tool 5: Financial Projections Logic ---
+
+        let lastRevenueStreamId = 2; // Track for dynamic revenue streams
+        
+        window.addCostInput = function(type) {
+            const containerId = type === 'startup' ? 'startup_costs_inputs' : 'monthly_expenses_inputs';
+            const container = document.getElementById(containerId);
+            const defaultName = type === 'startup' ? 'New Startup Cost' : 'New Monthly Expense';
+
+            const div = document.createElement('div');
+            div.className = 'input-group';
+            div.innerHTML = `
+                <span class="currency-symbol">${currencySymbol}</span>
+                <input type="number" data-type="${type}" data-name="${defaultName}" value="100" min="0" class="w-full p-2 border rounded-lg" oninput="calculateProjections()">
+                <button onclick="this.parentNode.remove(); calculateProjections();" class="ml-2 px-2 py-1 text-red-500 hover:text-red-700 transition">×</button>
+            `;
+            container.appendChild(div);
+            div.querySelector('input').focus();
+        }
+
+        window.addRevenueStream = function() {
+            lastRevenueStreamId++;
+            const container = document.getElementById('revenue_streams_inputs');
+            
+            const div = document.createElement('div');
+            div.className = 'p-3 border rounded-lg bg-gray-50 revenue-stream-item';
+            div.innerHTML = `
+                <div class="flex justify-between items-center mb-1">
+                    <label class="block text-sm font-medium text-gray-700">Stream: Custom Revenue</label>
+                    <button onclick="this.parentNode.parentNode.remove(); calculateProjections();" class="px-2 py-1 text-red-500 hover:text-red-700 transition">×</button>
+                </div>
+                <div class="input-group mb-2">
+                    <span class="currency-symbol">Start ${currencySymbol}</span>
+                    <input type="number" data-type="revenue" data-id="${lastRevenueStreamId}" data-field="initial" value="100" min="0" class="w-full p-2 border rounded-lg" oninput="calculateProjections()">
+                </div>
+                <div class="input-group">
+                    <span>Growth %</span>
+                    <input type="number" data-type="revenue" data-id="${lastRevenueStreamId}" data-field="growth" value="2" min="0" class="w-full p-2 border rounded-lg" oninput="calculateProjections()">
+                </div>
+            `;
+            container.appendChild(div);
+            div.querySelector('input[data-field="initial"]').focus();
+        }
+
+        window.calculateProjections = function() {
+            let totalStartup = 0;
+            let totalMonthly = 0;
+            
+            // 1. Calculate Total Startup Costs
+            const startupInputs = document.querySelectorAll('#startup_costs_inputs input[data-type="startup"]');
+            startupInputs.forEach(input => {
+                totalStartup += parseFloat(input.value) || 0;
+            });
+            document.getElementById('total_startup_cost').textContent = formatValueForDisplay(totalStartup);
+
+            // 2. Calculate Total Monthly Expenses
+            const expenseInputs = document.querySelectorAll('#monthly_expenses_inputs input[data-type="expense"]');
+            expenseInputs.forEach(input => {
+                totalMonthly += parseFloat(input.value) || 0;
+            });
+            document.getElementById('total_monthly_expense').textContent = formatValueForDisplay(totalMonthly);
+
+            // 3. Collect Revenue Streams Data
+            const revenueStreams = [];
+            const revenueItems = document.querySelectorAll('.revenue-stream-item');
+            let totalInitialRev = 0;
+
+            revenueItems.forEach(item => {
+                const initialInput = item.querySelector('input[data-field="initial"]');
+                const growthInput = item.querySelector('input[data-field="growth"]');
+
+                const initial = parseFloat(initialInput.value) || 0;
+                const growthRate = (parseFloat(growthInput.value) || 0) / 100;
+
+                revenueStreams.push({ initial, growthRate });
+                totalInitialRev += initial;
+            });
+            document.getElementById('total_initial_revenue').textContent = formatValueForDisplay(totalInitialRev);
+
+
+            // 4. Calculate 12-Month Projections
+            let monthlyRevenues = new Array(12).fill(0);
+            const monthlyExpenses = totalMonthly;
+            
+            // Calculate revenue for each month, per stream
+            revenueStreams.forEach(stream => {
+                for (let i = 0; i < 12; i++) {
+                    // Revenue grows monthly: Initial * (1 + growthRate)^monthIndex
+                    const revenueForMonth = stream.initial * Math.pow(1 + stream.growthRate, i);
+                    monthlyRevenues[i] += revenueForMonth;
+                }
+            });
+
+            // 5. Update the P&L Table
+            for (let i = 0; i < 12; i++) {
+                const monthIndex = i + 1;
+                const revenue = monthlyRevenues[i];
+                const expense = monthlyExpenses;
+                const profit = revenue - expense;
+
+                // Update Revenue
+                document.getElementById(`rev_m${monthIndex}`).textContent = formatValueForDisplay(revenue);
+
+                // Update Expenses
+                document.getElementById(`exp_m${monthIndex}`).textContent = formatValueForDisplay(expense);
+
+                // Update Profit (Loss)
+                const profitCell = document.getElementById(`profit_m${monthIndex}`);
+                profitCell.textContent = formatValueForDisplay(profit);
+                
+                // Color coding for profit
+                if (profit >= 0) {
+                    profitCell.classList.remove('text-red-500');
+                    profitCell.classList.add('text-emerald-600');
+                } else {
+                    profitCell.classList.remove('text-emerald-600');
+                    profitCell.classList.add('text-red-500');
+                }
+            }
+
+            // 6. Update Initial Cash Outlay (Month 1)
+            const initialOutlay = totalStartup + totalMonthly;
+            document.getElementById('initial_outlay_m1').textContent = formatValueForDisplay(initialOutlay);
+        }
+
+        // --- Tool 6: Product Pricing Strategy Logic (NEW) ---
+
+        window.calculatePricing = function() {
+            const costPerUnit = parseFloat(document.getElementById('cost_per_unit').value) || 0;
+            const desiredMargin = parseFloat(document.getElementById('desired_margin').value) || 0;
+            const perceivedValue = parseFloat(document.getElementById('perceived_value').value) || 0;
+            const competitorPrice = parseFloat(document.getElementById('competitor_price').value) || 0;
+
+            // 1. Cost-Plus Pricing Calculation
+            let costPlusPrice = 0;
+            let costPlusProfit = 0;
+            if (costPerUnit > 0) {
+                const marginMultiplier = 1 + (desiredMargin / 100);
+                costPlusPrice = costPerUnit * marginMultiplier;
+                costPlusProfit = costPlusPrice - costPerUnit;
+            }
+
+            // Update Cost-Plus Output
+            document.getElementById('cost_plus_price').textContent = formatValueFull(costPlusPrice);
+            document.getElementById('cost_plus_profit').textContent = `(${formatValueFull(costPlusProfit)} Profit per unit)`;
+
+            // 2. Value-Based Price Zone (70% to 80% of Perceived Value)
+            const minPrice = perceivedValue * 0.70;
+            const maxPrice = perceivedValue * 0.80;
+
+            // Update Value Zone Output
+            if (perceivedValue > 0) {
+                 document.getElementById('value_zone').textContent = 
+                    `Between ${formatValueFull(minPrice)} and ${formatValueFull(maxPrice)}`;
+            } else {
+                document.getElementById('value_zone').textContent = `Enter a perceived value > ${currencySymbol}0.00`;
+            }
+            
+            // 3. Summary Update
+            document.getElementById('summary_cost_plus').textContent = formatValueFull(costPlusPrice);
+            document.getElementById('summary_competitor').textContent = formatValueFull(competitorPrice);
+            document.getElementById('summary_perceived_value').textContent = formatValueFull(perceivedValue);
+
+            // Conditional Coloring for Cost-Plus Baseline vs Perceived Value
+            const costPlusSummary = document.getElementById('summary_cost_plus');
+            if (costPlusPrice > perceivedValue && perceivedValue > 0) {
+                costPlusSummary.classList.remove('text-emerald-600');
+                costPlusSummary.classList.add('text-red-600');
+                costPlusSummary.title = "Warning: Cost-Plus Price is higher than Customer's Max Perceived Value!";
+            } else {
+                costPlusSummary.classList.remove('text-red-600');
+                costPlusSummary.classList.add('text-emerald-600');
+                costPlusSummary.title = "";
+            }
+        }
+
+
+        // --- Initialization ---
+        document.addEventListener('DOMContentLoaded', () => {
+            // Ensure the initial tab is active
+            document.querySelector('.tab-button[data-tool="overview"]').classList.add('active');
+            
+            // Initialize currency display and run calculations on load for initial data (USD default)
+            updateCurrency(document.getElementById('currency-select').value);
+        });
+
+    </script>
+</body>
+</html>
